@@ -1,4 +1,4 @@
-# Electgpl 915MHz 3-Element Yagi with a 3D-Printed Boom (tested in meshtastic ANZ)
+# 915 MHz 3-Element Yagi with a 3D-Printed Boom
 
 ![The antenna](images/antenna_photo.jpg)
 
@@ -23,7 +23,7 @@ LoRaWAN US915). It is built from parts anyone can get:
 | Front-to-back | ≈ 27 dB at 915 MHz (NEC-2 27.5 dB, openEMS 27.7 dB) |
 | Beamwidth | ≈ 66° E-plane / ≈ 107° H-plane (−3 dB, NEC-2) |
 | Impedance | 50 Ω via hairpin; VSWR ≤ 1.37 across the band (NEC-2) |
-| **Measured** (prototype) | **S11 = −27.7 dB at 915 MHz, Z = 49 + j3.5 Ω (VSWR 1.08)** during the tuning session; other sweeps (SYSJOINT SV4401A): minimum −19 to −20 dB between 920 and 926 MHz. Results vary slightly between measurements; see [measurements](docs/tuning_and_measurements.md) |
+| **Measured** (prototype) | **S11 = −27.7 dB at 915 MHz, Z = 49 + j3.5 Ω (VSWR 1.08)** during the tuning session; SYSJOINT SV4401A sweeps: minimum −19.7 to −28.9 dB between 920 and 931 MHz, whole ISM band better than about −12 dB. Results vary between measurements; see [measurements](docs/tuning_and_measurements.md) |
 | Polarisation | Linear, set by element orientation (vertical with the boom horizontal) |
 | Boom | 167 × 12 × 22 mm, ~41 cm³ of filament |
 
@@ -40,7 +40,7 @@ docs/
   build_guide.md               printing, BOM, step-by-step assembly
   tuning_and_measurements.md   VNA tuning procedure and prototype measurement log
   drawings/                    A3 dimensioned assembly drawing (PDF/PNG) + generator script
-  measurements/                raw .s1p VNA data + plotting script
+  measurements/                raw .s1p VNA data + plotting/comparison scripts
 simulation/
   nec/       yagi915_nec.py        NEC-2 model (seconds), plots and CSV
   openems/   yagi915_openems.py    openEMS FDTD model (minutes), S11, Smith, NF2FF pattern
@@ -85,14 +85,32 @@ Details, equations and design decisions: [docs/theory.md](docs/theory.md)
 
 ## Measured results
 
-S11 of the assembled prototype, two sweeps with a SYSJOINT SV4401A VNA (850 MHz–1 GHz). Each
-measurement gives slightly different values, but they always fall in the same region: a minimum of
-−19 to −20 dB between ~920 and ~926 MHz, and the whole ISM band better than about −12 dB.
+S11 of the assembled prototype, three sweeps with a SYSJOINT SV4401A VNA. Each measurement gives
+slightly different values, but they always fall in the same region: a minimum between ~920 and
+~931 MHz, and the whole ISM band better than about −12 dB.
 Conditions and raw data: [docs/tuning_and_measurements.md](docs/tuning_and_measurements.md).
 
-| SV4401A, another sweep ([raw .s1p](docs/measurements/yagi915_sv4401a_DP000011.s1p)) |
-|---|
-| ![SV4401A S11, DP000011](images/sv4401a_sweep_DP000011.png) |
+**Latest sweep (2026-12-19, recorded while filming)**: minimum **−28.9 dB at 930.7 MHz
+(50.1 + j3.6 Ω, VSWR 1.07)**; −13.4 dB at 902 MHz, −15.1 dB at 915 MHz, −24.7 dB at 928 MHz;
+−10 dB bandwidth 882–945 MHz ([raw .s1p](docs/measurements/yagi915_sv4401a_20261219.s1p)).
+
+| SV4401A screen, 2026-12-19 | Plotted from the .s1p |
+|---|---|
+| ![SV4401A S11, 2026-12-19](images/vna_s11_20261219.jpg) | ![SV4401A sweep 2026-12-19](images/sv4401a_sweep_20261219.png) |
+
+The large circles on the Smith chart are not the antenna: they are its out-of-band reflection
+rotated by ~1.1 m of uncompensated cable (round-trip delay ≈ 11.2 ns, EDELAY = 0). |S11| is not
+affected by that, but the impedance values of sweeps taken on different reference planes are
+not directly comparable; see
+[Reference plane](docs/tuning_and_measurements.md#reference-plane-why-the-smith-chart-shows-large-circles).
+
+![Comparison with the DP000011 sweep](images/compare_reference_plane.png)
+
+Earlier sweeps:
+
+| SV4401A, first attempt (not optimised) | SV4401A, DP000011 ([raw .s1p](docs/measurements/yagi915_sv4401a_DP000011.s1p)) |
+|---|---|
+| ![SV4401A S11, first attempt](images/vna_s11_assembled_first_attempt.jpg) | ![SV4401A S11, DP000011](images/sv4401a_sweep_DP000011.png) |
 
 ## Simulation
 

@@ -112,10 +112,60 @@ header reads "File created by NanoVNA-F", which comes from the instrument's file
 The Smith chart again shows the coupled-resonance loop around the centre, slightly on the
 inductive side, as in the first-attempt sweep.
 
+## Sweep of 2026-12-19 (SV4401A, recorded while filming)
+
+Raw data: [`measurements/yagi915_sv4401a_20261219.s1p`](measurements/yagi915_sv4401a_20261219.s1p)
+(800 MHz–1.2 GHz, 500 points, IFBW 6.25 kHz, −12 dBm, OSLT calibration, EDELAY = 0 ps). The
+header of this export reads "File created by SV4401A". Screen capture:
+[`../images/vna_s11_20261219.jpg`](../images/vna_s11_20261219.jpg).
+
+![SV4401A sweep 2026-12-19](measurements/yagi915_sv4401a_20261219.png)
+
+| Frequency | S11 | Z (at the VNA reference plane) | VSWR |
+|---|---|---|---|
+| 902 MHz | −13.4 dB | 32.3 + j0.5 Ω | 1.55 |
+| 915 MHz | −15.1 dB | 42.5 + j14.7 Ω | 1.43 |
+| **Minimum, 930.7 MHz** | **−28.9 dB** | **50.1 + j3.6 Ω** | **1.07** |
+| 928 MHz | −24.7 dB | 53.3 + j5.0 Ω | 1.12 |
+
+* −10 dB bandwidth: 881.8–945.1 MHz. −15 dB bandwidth: 914.6–938.7 MHz. The whole ISM band is
+  better than −13.4 dB, so the worst-case mismatch loss is about 0.2 dB.
+* This is the deepest match recorded with the SV4401A, but the minimum sits about 15 MHz
+  above the band centre. The curve shows a shoulder near 915 MHz and a narrow minimum at
+  930 MHz: the two coupled resonances (driven element with its L-network, and the hairpin) are
+  further apart than in the DP000011 sweep. To centre it, move the whole response down by
+  ~15 MHz (driven-element or U length, in 0.5–1 mm steps, watching |S11| live).
+
+### Reference plane: why the Smith chart shows large circles
+
+Out of band, the phase of S11 completes one turn every ~85–90 MHz. That corresponds to a
+round-trip delay of τ ≈ 11.2 ns between the calibration plane and the antenna feed
+(≈ 1.1 m of coax with VF ≈ 0.66, one way). Out of band the antenna reflects strongly
+(|Γ| ≈ 0.55–0.63 at the VNA), and the uncompensated cable rotates that reflection: these are the
+large concentric loops. The small loop near the centre is the antenna match.
+
+The DP000011 sweep had τ ≈ 5.5 ns, so the two sweeps were taken on **different reference
+planes** (≈ 5.7 ns round trip, roughly 0.55 m of extra cable or adapters; estimated from the
+phase slope). Consequences:
+
+* **|S11| is not affected** by a lossless reference-plane shift. The move of the minimum from
+  ~920 MHz to 930.7 MHz and its deepening from −20 to −29 dB are real changes of the antenna
+  or its surroundings (U, choke and cable position, measurement location).
+* **The impedance values are not directly comparable.** Shifting the new sweep by −5.66 ns
+  (lossless approximation, [`measurements/compare_reference_plane.py`](measurements/compare_reference_plane.py))
+  puts it on the DP000011 plane: Z(915 MHz) ≈ 35.1 + j1.8 Ω, Z(minimum) ≈ 46.5 − j0.1 Ω.
+  On that plane the residual problem at 915 MHz is mainly a low R, with X close to zero.
+* Near a good match the rotation matters little: at −22 dB (|Γ| = 0.078) Z can only move
+  by about ±8 Ω around 50 Ω. Out of band, the marker impedance does not describe the antenna.
+* Cable loss makes the S11 read at the VNA look better than at the antenna terminals: roughly
+  1–2 dB round trip for ~1 m of RG-174 at 900 MHz.
+
+![Reference-plane comparison](measurements/compare_reference_plane.png)
+
 ## Repeatability
 
 All the measurements with a choke installed fall in the same region: a minimum between
-~915 and ~926 MHz, and better than about −12 dB across the ISM band. The exact depth and
+~915 and ~931 MHz, and better than about −12 dB across the ISM band. The exact depth and
 frequency of the minimum **change from one measurement to the next**. That is expected for a
 compact antenna measured in an ordinary room on a short pigtail. Contributing factors include:
 
@@ -130,8 +180,13 @@ compact antenna measured in an ordinary room on a short pigtail. Contributing fa
 | Tuning session | VNA (not recorded) | 915 MHz, −27.7 dB | 49 + j3.5 Ω |
 | Full-band sweep, first attempt | SYSJOINT SV4401A | 926.05 MHz, −19.0 dB | 45.0 + j9.5 Ω |
 | Additional sweep (DP000011) | SYSJOINT SV4401A | 920.8 MHz, −19.7 dB | 49.3 + j10.3 Ω |
+| Sweep 2026-12-19 (filming) | SYSJOINT SV4401A | 930.7 MHz, −28.9 dB | 50.1 + j3.6 Ω (τ ≈ 11.2 ns plane) |
 
-For a repeatable number, calibrate at the end of the pigtail, fix the coax route, and measure
+The Z column refers to each sweep's own reference plane; the sweeps were not all taken on the
+same plane (see the 2026-12-19 section), so compare |S11| rather than Z between rows.
+
+For a repeatable number, calibrate at the end of the pigtail (or enter its delay as EDELAY / port
+extension), fix the coax route, and measure
 outdoors or with the antenna pointing into free space, at least 1 m away from objects.
 
 ## Pattern / gain checks without a chamber
